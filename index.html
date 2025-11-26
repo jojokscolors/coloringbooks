@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JojoColors – A World of Beautiful Coloring Books</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, gray, #b2e0ff);
+      color: #333;
+    }
+
+    header {
+      background: #016064;
+      padding: 20px;
+      text-align: center;
+      color: white;
+      font-size: 32px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* About paragraph below header */
+    .about-section {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px 20px 10px 20px;
+      background: #ffffffdd;
+      backdrop-filter: blur(3px);
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.6;
+      color: #333;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .about-section p {
+      margin: 0;
+    }
+
+    /* Menu Bar */
+    .filter-menu {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      background: #ffffffcc;
+      backdrop-filter: blur(5px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 15px;
+      background: #ffd451;
+      transition: 0.3s;
+      font-weight: 600;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: #016064;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    /* Theme dropdown */
+    .theme-filter-wrapper {
+      display: none; /* shown only when "By Theme" is active */
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-filter-label {
+      font-weight: 600;
+    }
+
+    .theme-filter-select {
+      padding: 8px 10px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    /* Book Grid */
+    .grid {
+      display: grid;
+      gap: 25px;
+      padding: 30px;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: minmax(250px, auto);
+    }
+
+    .book {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+
+    .book:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+
+    .book img {
+      width: 100%;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .book-title {
+      margin-top: 10px;
+      font-weight: 600;
+      font-size: 17px;
+    }
+
+    .amazon-btn {
+      margin-top: 12px;
+      display: inline-block;
+      padding: 10px 14px;
+      background: #ff9900;
+      color: white;
+      border-radius: 8px;
+      font-size: 14px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .amazon-btn:hover {
+      background: #cc7a00;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+    }
+
+    .lightbox img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 15px;
+    }
+
+    .lightbox:target {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: #ffd451;
+      color: white;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .lightbox-close:hover {
+      background-color: #016064;
+    }
+
+    /* Responsiveness */
+    @media (max-width: 1200px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 400px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>JojoColors – A World of Beautiful Coloring Books</header>
+
+<!-- ABOUT PARAGRAPH -->
+<div class="about-section">
+  <p>
+    <strong>JojoColors</strong> creates beautifully designed coloring books for kids and adults,
+    blending creativity, relaxation, and fun. Our collection includes themes such as capybaras,
+    animals, nature, holidays, places around the world, and much more. Each book is crafted with
+    high-quality illustrations to inspire imagination and provide hours of enjoyable coloring.
+    Explore our growing bookshelf below and find the perfect book for yourself or as a gift!
+  </p>
+</div>
+
+<!-- FILTER MENU -->
+<div class="filter-menu">
+  <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+  <button class="filter-btn" onclick="setFilter('theme', this)">By Theme</button>
+  <button class="filter-btn" onclick="setFilter('bestseller', this)">Best Sellers</button>
+  <button class="filter-btn" onclick="setFilter('top', this)">Top Rated</button>
+
+  <!-- Theme dropdown (only active when "By Theme" is selected) -->
+  <div class="theme-filter-wrapper" id="themeFilterWrapper">
+    <span class="theme-filter-label">Theme:</span>
+    <select id="themeSelect" class="theme-filter-select" onchange="filterByTheme()">
+      <option value="capybara">Capybara</option>
+      <option value="christmas">Christmas</option>
+      <option value="places">Places</option>
+      <option value="nature">Nature</option>
+      <option value="cowboy">Cowboy</option>
+      <option value="sports">Sports</option>
+      <option value="space">Space</option>
+      <option value="science">Science</option>
+      <option value="food">Food</option>
+    </select>
+  </div>
+</div>
+
+<!-- BOOK GRID -->
+<div class="grid">
+
+  <!-- 27_United States Road Trip Coloring Book A State-by-State Adventure -->
+  <div class="book" data-category="top theme" data-theme="places">
+    <a href="#lightbox1">
+      <img src="images/27_United States Road Trip Coloring Book A State-by-State Adventure.png"
+           alt="United States Road Trip Coloring Book">
+    </a>
+    <div class="book-title">United States Road Trip Coloring Book: A State-by-State Adventure</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-US-ROAD-TRIP" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 01_Adventures of Capybara in the Amazon Rainforest -->
+  <div class="book" data-category="top theme" data-theme="capybara">
+    <a href="#lightbox2">
+      <img src="images/01_Adventures of Capybara in the Amazon Rainforest A Wholesome Nature Coloring Journey.PNG"
+           alt="Adventures of Capybara in the Amazon Rainforest">
+    </a>
+    <div class="book-title">Adventures of Capybara in the Amazon Rainforest: A Wholesome Nature Coloring Journey</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/B0G1YW14Z8" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 02_Beachside Capybaras -->
+  <div class="book" data-category="bestseller theme" data-theme="capybara">
+    <a href="#lightbox3">
+      <img src="images/02_Beachside Capybaras A Tropical Coloring Escape.PNG"
+           alt="Beachside Capybaras">
+    </a>
+    <div class="book-title">Beachside Capybaras: A Tropical Coloring Escape</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/B0G27M1JXX" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 03_Capybara Through the Seasons -->
+  <div class="book" data-category="bestseller theme" data-theme="capybara">
+    <a href="#lightbox4">
+      <img src="images/03_Capybara Through the Seasons A Wholesome Coloring Journey.PNG"
+           alt="Capybara Through the Seasons">
+    </a>
+    <div class="book-title">Capybara Through the Seasons: A Wholesome Coloring Journey</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/B0G299TSN9" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 04_Christmas Trees -->
+  <div class="book" data-category="bestseller theme" data-theme="christmas">
+    <a href="#lightbox5">
+      <img src="images/04_Christmas Trees A Realistic Coloring Book.png"
+           alt="Christmas Trees Coloring Book">
+    </a>
+    <div class="book-title">Christmas Trees: A Realistic Coloring Book</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/B0G3B9BBMX" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 05_Cowboy Coloring Roundup -->
+  <div class="book" data-category="bestseller theme" data-theme="cowboy">
+    <a href="#lightbox6">
+      <img src="images/05_Cowboy Coloring Roundup A Rodeo Adventure for All Ages.png"
+           alt="Cowboy Coloring Roundup">
+    </a>
+    <div class="book-title">Cowboy Coloring Roundup: A Rodeo Adventure for All Ages</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/B0G3B5F5HN" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 06_Coloring Mexico -->
+  <div class="book" data-category="top theme" data-theme="places">
+    <a href="#lightbox7">
+      <img src="images/06_Coloring Mexico A Journey Through Famous Places.png"
+           alt="Coloring Mexico">
+    </a>
+    <div class="book-title">Coloring Mexico: A Journey Through Famous Places</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/B0G39PWBWD" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 07_Forest Majesty -->
+  <div class="book" data-category="bestseller theme" data-theme="nature">
+    <a href="#lightbox8">
+      <img src="images/07_Forest Majesty An Adult Coloring Book of Trees and Woodlands.png"
+           alt="Forest Majesty">
+    </a>
+    <div class="book-title">Forest Majesty: An Adult Coloring Book of Trees and Woodlands</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/B0G39VWJWS" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 08_Capybaras Easter Adventure -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox9">
+      <img src="images/08_Capybaras Easter Adventure A Wholesome Coloring Journey of Springtime Joy .PNG"
+           alt="Capybaras Easter Adventure">
+    </a>
+    <div class="book-title">Capybaras Easter Adventure: A Wholesome Coloring Journey of Springtime Joy</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-EASTER" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 09_Capybara’s Fourth of July Celebration -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox10">
+      <img src="images/09_Capybara’s Fourth of July Celebration A Festive Coloring Journey Filled with Joy and Fireworks.PNG"
+           alt="Capybara’s Fourth of July Celebration">
+    </a>
+    <div class="book-title">Capybara’s Fourth of July Celebration: A Festive Coloring Journey Filled with Joy and Fireworks</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-JULY4" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 10_Capybara’s Halloween Party -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox11">
+      <img src="images/10_Capybara’s Halloween Party A Cute and Cozy Coloring Adventure.PNG"
+           alt="Capybara’s Halloween Party">
+    </a>
+    <div class="book-title">Capybara’s Halloween Party: A Cute and Cozy Coloring Adventure</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-HALLOWEEN" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 11_Capybara Thanksgiving Feast -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox12">
+      <img src="images/11_Capybara Thanksgiving Feast A Cozy Fall Coloring Adventure.PNG"
+           alt="Capybara Thanksgiving Feast">
+    </a>
+    <div class="book-title">Capybara Thanksgiving Feast: A Cozy Fall Coloring Adventure</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-THANKSGIVING" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 12_Capybara Merry Christmas Cheer -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox13">
+      <img src="images/12_Capybara Merry Christmas Cheer A Cozy Holiday Coloring Adventure.PNG"
+           alt="Capybara Merry Christmas Cheer">
+    </a>
+    <div class="book-title">Capybara Merry Christmas Cheer: A Cozy Holiday Coloring Adventure</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-CAPY-CHRISTMAS" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 13_Capybara in the City -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox14">
+      <img src="images/13_Capybara in the City Urban Adventures, Cozy Cafés, and Parkside Picnics.PNG"
+           alt="Capybara in the City">
+    </a>
+    <div class="book-title">Capybara in the City: Urban Adventures, Cozy Cafés, and Parkside Picnics</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-CITY" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 14_Capybaras School Break Adventures -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox15">
+      <img src="images/14_Capybaras School Break Adventures Spring, Summer, Fall, and Winter Fun to Color!.PNG"
+           alt="Capybaras School Break Adventures">
+    </a>
+    <div class="book-title">Capybaras School Break Adventures: Spring, Summer, Fall, and Winter Fun to Color!</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-SCHOOLBREAK" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 15_CAPYBARA S SOCCER WORLD CUP ADVENTURE -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox16">
+      <img src="images/15_CAPYBARA S SOCCER WORLD CUP ADVENTURE A Fun and Sporty Coloring Celebration!.PNG"
+           alt="Capybara’s Soccer World Cup Adventure">
+    </a>
+    <div class="book-title">Capybara’s Soccer World Cup Adventure: A Fun and Sporty Coloring Celebration!</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-CAPY-SOCCER" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 16_Capybara Dreams -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox17">
+      <img src="images/16_Capybara Dreams A Coloring Book of Fantasy and Bedtime.png"
+           alt="Capybara Dreams">
+    </a>
+    <div class="book-title">Capybara Dreams: A Coloring Book of Fantasy and Bedtime</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-DREAMS" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 17_Capybara Sports Day -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox18">
+      <img src="images/17_Capybara Sports Day Coloring Book 50 Pages of Active Fun.png"
+           alt="Capybara Sports Day">
+    </a>
+    <div class="book-title">Capybara Sports Day Coloring Book: 50 Pages of Active Fun</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-SPORTSDAY" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 18_Capybara College Days -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox19">
+      <img src="images/18_Capybara College Days Coloring Book Campus Adventures!.png"
+           alt="Capybara College Days">
+    </a>
+    <div class="book-title">Capybara College Days Coloring Book: Campus Adventures!</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-COLLEGE" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 19_Capybara Around the World -->
+  <div class="book" data-category="theme" data-theme="capybara">
+    <a href="#lightbox20">
+      <img src="images/19_Capybara Around the World A Coloring Adventure!.png"
+           alt="Capybara Around the World">
+    </a>
+    <div class="book-title">Capybara Around the World: A Coloring Adventure!</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-AROUNDWORLD" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 20_Cosmic Coloring -->
+  <div class="book" data-category="top theme" data-theme="space">
+    <a href="#lightbox21">
+      <img src="images/20_Cosmic Coloring A Space Adventure for All Ages.png"
+           alt="Cosmic Coloring">
+    </a>
+    <div class="book-title">Cosmic Coloring: A Space Adventure for All Ages</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-COSMIC" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 21_The 2026 FIFA World Cup Coloring Book -->
+  <div class="book" data-category="top theme" data-theme="sports">
+    <a href="#lightbox22">
+      <img src="images/21_The 2026 FIFA World Cup Coloring Book A Soccer Adventure Across North America.png"
+           alt="The 2026 FIFA World Cup Coloring Book">
+    </a>
+    <div class="book-title">The 2026 FIFA World Cup Coloring Book: A Soccer Adventure Across North America</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-WORLDCUP" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 22_Christmas Magic -->
+  <div class="book" data-category="theme" data-theme="christmas">
+    <a href="#lightbox23">
+      <img src="images/22_Christmas Magic A Family Coloring Adventure.png"
+           alt="Christmas Magic">
+    </a>
+    <div class="book-title">Christmas Magic: A Family Coloring Adventure</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-CHRISTMASMAGIC" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 23_Cowboy's Farm Coloring Book -->
+  <div class="book" data-category="theme" data-theme="cowboy">
+    <a href="#lightbox24">
+      <img src="images/23_Cowboy's Farm Coloring Book A Wholesome Adventure for Kids and Adults.png"
+           alt="Cowboy's Farm Coloring Book">
+    </a>
+    <div class="book-title">Cowboy's Farm Coloring Book: A Wholesome Adventure for Kids and Adults</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-COWBOYFARM" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 24_Forest Remote Sensing -->
+  <div class="book" data-category="theme" data-theme="science">
+    <a href="#lightbox25">
+      <img src="images/24_Forest Remote Sensing A Coloring Adventure with Professor Optics.png"
+           alt="Forest Remote Sensing">
+    </a>
+    <div class="book-title">Forest Remote Sensing: A Coloring Adventure with Professor Optics</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-REMOTE" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 25_Fruity Friends -->
+  <div class="book" data-category="theme" data-theme="food">
+    <a href="#lightbox26">
+      <img src="images/25_Fruity Friends Coloring Book A Delicious Adventure.png"
+           alt="Fruity Friends">
+    </a>
+    <div class="book-title">Fruity Friends Coloring Book: A Delicious Adventure</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-FRUITY" target="_blank">Buy on Amazon</a>
+  </div>
+
+  <!-- 26_Professor's Plant Pathology Coloring Book -->
+  <div class="book" data-category="theme" data-theme="science">
+    <a href="#lightbox27">
+      <img src="images/26_Professor's Plant Pathology Coloring Book A Scientific Journey.png"
+           alt="Professor's Plant Pathology">
+    </a>
+    <div class="book-title">Professor's Plant Pathology Coloring Book: A Scientific Journey</div>
+    <a class="amazon-btn" href="https://www.amazon.com/dp/PLACEHOLDER-PLANTPATH" target="_blank">Buy on Amazon</a>
+  </div>
+
+</div>
+
+<!-- LIGHTBOXES -->
+<div id="lightbox1" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/27_United States Road Trip Coloring Book A State-by-State Adventure.png"
+       alt="United States Road Trip Coloring Book">
+</div>
+
+<div id="lightbox2" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/01_Adventures of Capybara in the Amazon Rainforest A Wholesome Nature Coloring Journey.PNG"
+       alt="Adventures of Capybara in the Amazon Rainforest">
+</div>
+
+<div id="lightbox3" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/02_Beachside Capybaras A Tropical Coloring Escape.PNG"
+       alt="Beachside Capybaras">
+</div>
+
+<div id="lightbox4" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/03_Capybara Through the Seasons A Wholesome Coloring Journey.PNG"
+       alt="Capybara Through the Seasons">
+</div>
+
+<div id="lightbox5" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/04_Christmas Trees A Realistic Coloring Book.png"
+       alt="Christmas Trees Coloring Book">
+</div>
+
+<div id="lightbox6" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/05_Cowboy Coloring Roundup A Rodeo Adventure for All Ages.png"
+       alt="Cowboy Coloring Roundup">
+</div>
+
+<div id="lightbox7" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/06_Coloring Mexico A Journey Through Famous Places.png"
+       alt="Coloring Mexico">
+</div>
+
+<div id="lightbox8" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/07_Forest Majesty An Adult Coloring Book of Trees and Woodlands.png"
+       alt="Forest Majesty">
+</div>
+
+<div id="lightbox9" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/08_Capybaras Easter Adventure A Wholesome Coloring Journey of Springtime Joy .PNG"
+       alt="Capybaras Easter Adventure">
+</div>
+
+<div id="lightbox10" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/09_Capybara’s Fourth of July Celebration A Festive Coloring Journey Filled with Joy and Fireworks.PNG"
+       alt="Capybara’s Fourth of July Celebration">
+</div>
+
+<div id="lightbox11" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/10_Capybara’s Halloween Party A Cute and Cozy Coloring Adventure.PNG"
+       alt="Capybara’s Halloween Party">
+</div>
+
+<div id="lightbox12" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/11_Capybara Thanksgiving Feast A Cozy Fall Coloring Adventure.PNG"
+       alt="Capybara Thanksgiving Feast">
+</div>
+
+<div id="lightbox13" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/12_Capybara Merry Christmas Cheer A Cozy Holiday Coloring Adventure.PNG"
+       alt="Capybara Merry Christmas Cheer">
+</div>
+
+<div id="lightbox14" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/13_Capybara in the City Urban Adventures, Cozy Cafés, and Parkside Picnics.PNG"
+       alt="Capybara in the City">
+</div>
+
+<div id="lightbox15" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/14_Capybaras School Break Adventures Spring, Summer, Fall, and Winter Fun to Color!.PNG"
+       alt="Capybaras School Break Adventures">
+</div>
+
+<div id="lightbox16" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/15_CAPYBARA S SOCCER WORLD CUP ADVENTURE A Fun and Sporty Coloring Celebration!.PNG"
+       alt="Capybara’s Soccer World Cup Adventure">
+</div>
+
+<div id="lightbox17" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/16_Capybara Dreams A Coloring Book of Fantasy and Bedtime.png"
+       alt="Capybara Dreams">
+</div>
+
+<div id="lightbox18" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/17_Capybara Sports Day Coloring Book 50 Pages of Active Fun.png"
+       alt="Capybara Sports Day">
+</div>
+
+<div id="lightbox19" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/18_Capybara College Days Coloring Book Campus Adventures!.png"
+       alt="Capybara College Days">
+</div>
+
+<div id="lightbox20" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/19_Capybara Around the World A Coloring Adventure!.png"
+       alt="Capybara Around the World">
+</div>
+
+<div id="lightbox21" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/20_Cosmic Coloring A Space Adventure for All Ages.png"
+       alt="Cosmic Coloring">
+</div>
+
+<div id="lightbox22" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/21_The 2026 FIFA World Cup Coloring Book A Soccer Adventure Across North America.png"
+       alt="2026 FIFA World Cup Coloring Book">
+</div>
+
+<div id="lightbox23" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/22_Christmas Magic A Family Coloring Adventure.png"
+       alt="Christmas Magic">
+</div>
+
+<div id="lightbox24" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/23_Cowboy's Farm Coloring Book A Wholesome Adventure for Kids and Adults.png"
+       alt="Cowboy's Farm Coloring Book">
+</div>
+
+<div id="lightbox25" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/24_Forest Remote Sensing A Coloring Adventure with Professor Optics.png"
+       alt="Forest Remote Sensing">
+</div>
+
+<div id="lightbox26" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/25_Fruity Friends Coloring Book A Delicious Adventure.png"
+       alt="Fruity Friends Coloring Book">
+</div>
+
+<div id="lightbox27" class="lightbox">
+  <a href="#" class="lightbox-close">X</a>
+  <img src="images/26_Professor's Plant Pathology Coloring Book A Scientific Journey.png"
+       alt="Professor's Plant Pathology Coloring Book">
+</div>
+
+<script>
+  // Show/hide dropdown and apply non-theme filters
+  function setFilter(filter, btn) {
+    const buttons = document.querySelectorAll(".filter-btn");
+    const themeWrapper = document.getElementById("themeFilterWrapper");
+
+    buttons.forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+
+    if (filter === "theme") {
+      themeWrapper.style.display = "inline-flex";
+      filterByTheme();
+    } else {
+      themeWrapper.style.display = "none";
+      filterBooks(filter);
+    }
+  }
+
+  // Generic category filter (all, bestseller, top)
+  function filterBooks(category) {
+    const books = document.querySelectorAll(".book");
+
+    books.forEach(book => {
+      const cats = book.dataset.category || "";
+      if (category === "all" || cats.includes(category)) {
+        book.style.display = "block";
+      } else {
+        book.style.display = "none";
+      }
+    });
+  }
+
+  // Theme filter using the dropdown
+  function filterByTheme() {
+    const theme = document.getElementById("themeSelect").value;
+    const books = document.querySelectorAll(".book");
+
+    books.forEach(book => {
+      const bookTheme = book.dataset.theme || "";
+      if (bookTheme === theme) {
+        book.style.display = "block";
+      } else {
+        book.style.display = "none";
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
